@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>醫療科技發展：癌症治療互動探索</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Chosen Palette: Calm Harmony (Stone backgrounds, Slate text, Muted Teal/Blue accents for medical context) -->
+    <!-- Application Structure Plan: Dashboard/Explorer layout. Top section introduces core concepts. Main section uses a visual hub (Doughnut chart) as an interactive menu to explore qualitative data (treatment types) without cluttering the screen. A dynamic detail panel updates based on user interaction with the chart or alternative buttons. Bottom section provides the reflection question. This structure transforms a static mindmap into an engaging, discoverable experience. -->
+    <!-- Visualization & Content Choices: 
+         1. Overview: Text cards -> Goal: Inform -> Justification: Clear statement of core definitions.
+         2. Treatment Types: Chart.js Doughnut Chart -> Goal: Organize/Navigate -> Interaction: Click segment to update details -> Justification: Transforms a list into a visual, clickable hub. Fulfills Chart library requirement by acting as an interactive menu. NO SVG/Mermaid.
+         3. Treatment Details: Dynamic HTML Panel -> Goal: Inform -> Interaction: Updates via JS -> Justification: Keeps UI clean, focuses attention on one topic at a time.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-teal-800 text-white shadow-md">
+        <div class="max-w-6xl mx-auto px-6 py-8">
+            <div class="flex items-center space-x-3 mb-2">
+                <span class="text-3xl">🧬</span>
+                <h1 class="text-3xl md:text-4xl font-bold tracking-tight">醫療科技發展：癌症治療</h1>
+            </div>
+            <p class="text-teal-100 text-lg max-w-2xl mt-2">探索現代醫學如何透過多元策略，精準對抗與控制癌症，為患者量身打造希望之路。</p>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl mx-auto px-6 py-10 space-y-12">
+
+        <section aria-labelledby="intro-heading">
+            <h2 id="intro-heading" class="sr-only">治療定義與目標</h2>
+            <p class="text-sm font-semibold text-teal-700 uppercase tracking-wider mb-4">第一章節：核心概念</p>
+            <p class="text-stone-600 mb-6">本區塊旨在建立對癌症治療的基本認知，了解其並非單一手段，而是依據個體差異制定的綜合性策略。</p>
+            
+            <div class="grid md:grid-cols-2 gap-6">
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-stone-200 hover:shadow-md transition-shadow">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <span class="text-2xl">🎯</span>
+                        <h3 class="text-xl font-bold text-stone-800">什麼是癌症治療？</h3>
+                    </div>
+                    <p class="text-stone-600 leading-relaxed">
+                        癌症治療是一個綜合性的醫療過程，其核心定義是使用各種現代醫學方法來<strong class="text-teal-700">對抗和控制</strong>體內的癌症細胞。
+                    </p>
+                </div>
+                <div class="bg-white rounded-xl p-6 shadow-sm border border-stone-200 hover:shadow-md transition-shadow">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <span class="text-2xl">🧩</span>
+                        <h3 class="text-xl font-bold text-stone-800">客製化方案</h3>
+                    </div>
+                    <p class="text-stone-600 leading-relaxed">
+                        治療並非一成不變。醫師會根據<strong class="text-teal-700">患者的整體健康狀況</strong>與<strong class="text-teal-700">癌症的特定屬性</strong>，決定單獨使用或結合多種方法，制定最適合的個人化療程。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="methods-heading">
+            <div class="border-t border-stone-200 pt-10">
+                <h2 id="methods-heading" class="text-2xl font-bold text-stone-800 mb-2">主要治療方法探索</h2>
+                <p class="text-stone-600 mb-8">互動區塊：點擊下方圖表中的不同區塊，或使用選擇按鈕，深入了解五大主流癌症治療方法的原理與目標。</p>
+
+                <div class="bg-white rounded-2xl shadow-lg border border-stone-100 overflow-hidden">
+                    <div class="grid lg:grid-cols-5 h-full">
+                        
+                        <div class="lg:col-span-2 bg-stone-50 p-8 border-b lg:border-b-0 lg:border-r border-stone-200 flex flex-col justify-center items-center">
+                            <h3 class="text-lg font-semibold text-stone-700 mb-4 text-center">治療方法分佈矩陣</h3>
+                            <div class="chart-container w-full">
+                                <canvas id="treatmentChart"></canvas>
+                            </div>
+                            <p class="text-xs text-stone-500 mt-4 text-center">點擊圖表區塊以查看詳細資訊</p>
+                            
+                            <div class="mt-6 flex flex-wrap justify-center gap-2" id="buttonContainer">
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-3 p-8 md:p-12 flex flex-col justify-center bg-white min-h-[400px]">
+                            <div id="detailPanel" class="fade-in max-w-xl mx-auto w-full">
+                                <div class="text-center text-stone-400 mb-4">
+                                    <span class="text-6xl mb-4 block">🖱️</span>
+                                    <p class="text-lg">請選擇左側圖表或下方按鈕以顯示治療詳情</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section aria-labelledby="thought-heading">
+            <div class="bg-stone-800 rounded-2xl p-8 md:p-12 text-center text-white shadow-xl relative overflow-hidden mt-10">
+                <div class="absolute top-0 right-0 -mt-10 -mr-10 text-9xl opacity-10">💡</div>
+                <h2 id="thought-heading" class="text-sm font-bold text-teal-400 uppercase tracking-widest mb-4">科技動動腦</h2>
+                <p class="text-2xl md:text-3xl font-medium mb-6 leading-tight">
+                    「你認為癌症是絕症嗎？」
+                </p>
+                <p class="text-stone-300 max-w-2xl mx-auto leading-relaxed">
+                    隨著醫療科技的飛速發展，從傳統手術到精準的靶向治療與免疫療法，人類對抗癌症的武器日益強大。了解這些知識後，分享你的新看法。
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-900 text-stone-400 py-6 text-center text-sm mt-auto">
+        <p>互動資訊圖表：基於醫療科技發展概覽建置</p>
+    </footer>
+
+    <script>
+        const treatmentData = {
+            'surgery': {
+                icon: '🩺',
+                title: '手術治療 (Surgery)',
+                principle: '通過手術直接切除腫瘤組織。',
+                targets: ['清除原發灶', '清除轉移灶', '達到局部控制和根治的目的'],
+                color: '#0d9488' 
+            },
+            'chemo': {
+                icon: '🧪',
+                title: '化學治療 (Chemotherapy)',
+                principle: '利用化學藥物干擾癌細胞的生長和分裂機制。',
+                targets: ['阻斷腫瘤的發展與擴散'],
+                color: '#0284c7' 
+            },
+            'radio': {
+                icon: '☢️',
+                title: '放射治療 (Radiotherapy)',
+                principle: '利用高能量輻射線精準照射腫瘤組織。',
+                targets: ['破壞癌細胞的 DNA 結構', '阻止其生長和擴散'],
+                color: '#7c3aed' 
+            },
+            'targeted': {
+                icon: '🎯',
+                title: '靶向治療 (Targeted Therapy)',
+                principle: '針對癌細胞特有的特定分子或基因變異進行精確打擊。',
+                targets: ['精準干擾癌細胞生長', '相較傳統化療能減少對正常細胞的傷害'],
+                color: '#e11d48' 
+            },
+            'immuno': {
+                icon: '🛡️',
+                title: '免疫療法 (Immunotherapy)',
+                principle: '激發或增強人體自身的免疫系統來辨識並攻擊癌細胞。',
+                targets: ['利用自體防禦機制對抗癌症', '建立長期的抗癌免疫力'],
+                color: '#ea580c' 
+            }
+        };
+
+        const keys = Object.keys(treatmentData);
+        const labels = keys.map(k => treatmentData[k].title.split(' ')[0]);
+        const colors = keys.map(k => treatmentData[k].color);
+        let chartInstance = null;
+        let activeKey = null;
+
+        function updateDetailPanel(key) {
+            const panel = document.getElementById('detailPanel');
+            const data = treatmentData[key];
+            
+            activeKey = key;
+            updateButtons();
+
+            const listItems = data.targets.map(target => 
+                `<li class="flex items-start">
+                    <span class="text-[${data.color}] mr-2 mt-1">▸</span>
+                    <span class="text-stone-700">${target}</span>
+                </li>`
+            ).join('');
+
+            panel.innerHTML = `
+                <div class="fade-in">
+                    <div class="flex items-center mb-6">
+                        <div class="w-16 h-16 rounded-full flex items-center justify-center text-3xl shadow-inner mr-5" style="background-color: ${data.color}20; color: ${data.color}">
+                            ${data.icon}
+                        </div>
+                        <h3 class="text-3xl font-bold text-stone-800 border-b-4 pb-2" style="border-color: ${data.color}">${data.title}</h3>
+                    </div>
+                    
+                    <div class="mb-8">
+                        <h4 class="text-sm font-bold text-stone-400 uppercase tracking-wider mb-2">作用原理</h4>
+                        <p class="text-lg text-stone-700 leading-relaxed bg-stone-50 p-4 rounded-lg border-l-4" style="border-left-color: ${data.color}">
+                            ${data.principle}
+                        </p>
+                    </div>
+
+                    <div>
+                        <h4 class="text-sm font-bold text-stone-400 uppercase tracking-wider mb-3">主要目標與作用</h4>
+                        <ul class="space-y-3 pl-2">
+                            ${listItems}
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        function updateButtons() {
+            const container = document.getElementById('buttonContainer');
+            container.innerHTML = '';
+            keys.forEach((key, index) => {
+                const btn = document.createElement('button');
+                const isActive = key === activeKey;
+                btn.className = `px-3 py-1.5 text-sm rounded-full transition-all duration-200 border ${isActive ? 'text-white shadow-md' : 'bg-white text-stone-600 hover:bg-stone-100 border-stone-300'}`;
+                
+                if (isActive) {
+                    btn.style.backgroundColor = colors[index];
+                    btn.style.borderColor = colors[index];
+                }
+
+                btn.textContent = labels[index];
+                btn.onclick = () => {
+                    updateDetailPanel(key);
+                    if (chartInstance) {
+                        const activeElements = [{datasetIndex: 0, index: index}];
+                        chartInstance.setActiveElements(activeElements);
+                        chartInstance.tooltip.setActiveElements(activeElements);
+                        chartInstance.update();
+                    }
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function initChart() {
+            const ctx = document.getElementById('treatmentChart').getContext('2d');
+            
+            chartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: [1, 1, 1, 1, 1], 
+                        backgroundColor: colors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            display: false 
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' 點擊查看詳情';
+                                }
+                            },
+                            backgroundColor: 'rgba(28, 25, 23, 0.9)',
+                            padding: 12,
+                            titleFont: { size: 14 },
+                            bodyFont: { size: 13 }
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            const key = keys[index];
+                            updateDetailPanel(key);
+                        }
+                    },
+                    onHover: (event, chartElement) => {
+                        event.native.target.style.cursor = chartElement[0] ? 'pointer' : 'default';
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            updateButtons();
+            
+            setTimeout(() => {
+                updateDetailPanel(keys[0]);
+                const activeElements = [{datasetIndex: 0, index: 0}];
+                chartInstance.setActiveElements(activeElements);
+                chartInstance.update();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
